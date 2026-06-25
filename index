@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>收入纳税明细 </title>
+
+<style>
+
+:root{
+--bg:#F2F3F5;
+--card:#FAFAFA;
+--line:#E6E6E6;
+--text:#333;
+--sub:#8C8C8C;
+--blue:#1677FF;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial;
+}
+
+body{
+background:var(--bg);
+display:flex;
+justify-content:center;
+}
+
+.phone{
+width:390px;
+position:relative;
+}
+
+/* 状态栏 */
+
+.status{
+height:54px;
+padding-top:12px;
+padding-bottom:6px;
+background:#fff;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding-left:50px;
+padding-right:25px;
+font-size:14px;
+}
+
+/* 时间加粗 */
+
+#time{
+font-weight:550;
+}
+
+/* 5G加粗 */
+
+.net{
+font-weight:500;
+}
+
+.signal{
+display:flex;
+align-items:flex-end;
+gap:2px;
+height:10px;
+}
+
+.signal span{
+width:2px;
+background:#000;
+}
+
+.signal span:nth-child(1){height:3px}
+.signal span:nth-child(2){height:5px}
+.signal span:nth-child(3){height:7px}
+.signal span:nth-child(4){height:9px}
+
+.battery svg{
+display:block;
+}
+
+/* 导航栏 */
+
+.nav{
+height:44px;
+background:#fff;
+border-bottom:1px solid var(--line);
+position:relative;
+display:flex;
+align-items:center;
+}
+
+.nav-left{
+position:absolute;
+left:12px;
+display:flex;
+align-items:center;
+gap:4px;
+color:var(--blue);
+font-size:15px;
+font-weight:400;
+}
+
+.back-icon{
+width:12px;
+height:20px;
+}
+
+.nav-title{
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+font-size:17px;
+font-weight:400;
+}
+
+.nav-right{
+position:absolute;
+right:16px;
+font-size:15px;
+color:var(--blue);
+font-weight:400;
+}
+
+/* 内容 */
+
+.content{
+padding-top:8px;
+}
+
+.card{
+background:#fff;
+margin-bottom:8px;
+}
+
+.row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:14px 16px;
+font-size:15px;
+color:var(--text);
+}
+
+.row+.row{
+border-top:1px solid var(--line);
+}
+
+.label{
+display:flex;
+align-items:center;
+}
+
+.help{
+width:14px;
+height:14px;
+margin-left:6px;
+border:1px solid var(--blue);
+border-radius:50%;
+font-size:11px;
+color:var(--blue);
+display:flex;
+align-items:center;
+justify-content:center;
+line-height:15px;
+}
+
+/* 列表 */
+
+.item{
+padding:16px;
+position:relative;
+border-top:1px solid var(--line);
+}
+
+.item:first-child{
+border-top:none;
+}
+
+.title{
+display:flex;
+justify-content:space-between;
+align-items:center;
+font-size:17px;
+margin-bottom:6px;
+padding-right:30px;
+}
+
+.title span:last-child{
+font-size:17px;
+color:#333;
+}
+
+.sub{
+font-size:15px;
+color:var(--sub);
+line-height:22px;
+}
+
+.person{
+display:inline-block;
+max-width:170px;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+vertical-align:bottom;
+}
+
+.arrow{
+position:absolute;
+right:16px;
+top:50%;
+transform:translateY(-50%);
+width:8px;
+height:14px;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.arrow svg{
+width:8px;
+height:14px;
+display:block;
+}
+
+/* 确认弹窗 */
+
+#confirmModal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.4);
+z-index:9999;
+justify-content:center;
+align-items:center;
+}
+
+#confirmBox{
+background:white;
+width:90%;
+max-width:360px;
+max-height:85vh;
+overflow-y:auto;
+border-radius:12px;
+padding:16px;
+box-shadow:0 4px 20px rgba(0,0,0,0.25);
+}
+
+.confirm-btn{
+padding:10px 24px;
+border:none;
+border-radius:8px;
+font-size:15px;
+cursor:pointer;
+}
+
+#btnConfirm{
+background:var(--blue);
+color:white;
+}
+
+#btnEdit{
+background:#888;
+color:white;
+margin-right:12px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+font-size:13px;
+}
+
+th, td{
+border:1px solid #ddd;
+padding:8px;
+text-align:left;
+}
+
+th{
+background:#f8f8f8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+<div class="status">
+<div id="time">09:58</div>
+
+<div style="display:flex;align-items:center">
+
+<img 
+src="https://s41.ax1x.com/2026/03/23/peKCGVg.png"
+referrerpolicy="no-referrer"
+style="height:30px;display:block">
+    
+</div>
+</div>
+
+<div class="nav">
+
+<div class="nav-left">
+<svg class="back-icon" viewBox="0 0 12 20">
+<polyline points="10,2 2,10 10,18"
+stroke="#1677FF"
+stroke-width="2.5"
+fill="none"
+stroke-linecap="round"
+stroke-linejoin="round"/>
+</svg>
+<span>返回</span>
+</div>
+
+<div class="nav-title">收入纳税明细</div>
+
+<div class="nav-right">批量申诉</div>
+
+</div>
+
+<div class="content">
+
+<div class="card">
+
+<div class="row">
+<div class="label">收入合计<div class="help">?</div>：</div>
+<div id="totalIncome">0.00元</div>
+</div>
+
+<div class="row">
+<div class="label">已申报税额合计：</div>
+<div id="totalTax">0.00元</div>
+</div>
+
+</div>
+
+<div id="list"></div>
+
+</div>
+</div>
+
+<div id="confirmModal">
+
+<div id="confirmBox">
+
+<h3 style="margin:0 0 12px;text-align:center;font-size:17px;">
+请确认以下数据
+</h3>
+
+<table id="confirmTable">
+
+<thead>
+<tr>
+<th>序号</th>
+<th>时间</th>
+<th>扣缴单位</th>
+<th>项目小类</th>
+<th>收入</th>
+<th>税额</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+<div style="text-align:center;margin-top:16px;">
+
+<button id="btnEdit" class="confirm-btn">
+返回修改
+</button>
+
+<button id="btnConfirm" class="confirm-btn">
+确认
+</button>
+
+</div>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+
+let totalIncome=0
+let totalTax=0
+let records=[]
+let userInputTime=""
+
+function createItem(time, person, sub, money, tax){
+
+totalIncome+=parseFloat(money)||0
+totalTax+=parseFloat(tax)||0
+
+document.getElementById("totalIncome").innerText=totalIncome.toFixed(2)+"元"
+document.getElementById("totalTax").innerText=totalTax.toFixed(2)+"元"
+
+return `
+<div class="card">
+<div class="item">
+
+<div class="title">
+<span>工资薪金</span>
+<span>${time}</span>
+</div>
+
+<div class="sub">所得项目小类：${sub}</div>
+
+<div class="sub">
+扣缴义务人：
+<span class="person">${person}</span>
+</div>
+
+<div class="sub">收入：${money}元</div>
+
+<div class="sub">已申报税额：${tax}元</div>
+
+<div class="arrow">
+<svg viewBox="0 0 8 14">
+<polyline points="1,1 7,7 1,13"
+stroke="#C7C7CC"
+stroke-width="2"
+fill="none"
+stroke-linecap="round"
+stroke-linejoin="round"/>
+</svg>
+</div>
+
+</div>
+</div>
+`
+}
+
+function renderAll(){
+
+totalIncome=0
+totalTax=0
+document.getElementById("list").innerHTML=""
+
+records.forEach(r=>{
+document.getElementById("list").innerHTML+=createItem(
+r.time,
+r.person,
+r.sub,
+r.money,
+r.tax
+)
+})
+
+}
+
+function fillConfirmTable(){
+
+const tbody=document.querySelector("#confirmTable tbody")
+tbody.innerHTML=""
+
+records.forEach((r,i)=>{
+
+const tr=document.createElement("tr")
+
+tr.innerHTML=`
+<td>${i+1}</td>
+<td>${r.time}</td>
+<td>${r.person}</td>
+<td>${r.sub}</td>
+<td>${r.money}</td>
+<td>${r.tax}</td>
+`
+
+tbody.appendChild(tr)
+
+})
+
+}
+
+function exportJPG(){
+
+html2canvas(document.querySelector('.phone'),{
+scale:2,
+backgroundColor:getComputedStyle(document.body).getPropertyValue('--bg'),
+logging:false,
+windowWidth:390,
+windowHeight:document.querySelector('.phone').scrollHeight
+}).then(canvas=>{
+const link=document.createElement('a')
+link.download="IncomeTax.jpg"
+link.href=canvas.toDataURL('image/jpeg',0.94)
+link.click()
+})
+
+}
+
+document.getElementById("btnConfirm").onclick=()=>{
+document.getElementById("confirmModal").style.display="none"
+setTimeout(()=>exportJPG(),100)
+}
+
+document.getElementById("btnEdit").onclick=()=>{
+document.getElementById("confirmModal").style.display="none"
+start()
+}
+
+function start(){
+
+userInputTime=prompt("请输入左上角时间 (例如 09:58)")||"00:00"
+document.getElementById("time").innerText=userInputTime
+
+let input=prompt(
+"请输入所有记录\n格式：时间,公司,所得项目小类,收入,税额\n示例：\n2026-02,公司A,正常工资薪金,9970,125.93"
+)
+
+if(!input||!input.trim()) return
+
+let lines=input.split('\n').map(l=>l.trim()).filter(Boolean)
+
+records=[]
+
+lines.forEach(line=>{
+let parts=line.split(',').map(p=>p.trim())
+if(parts.length===5){
+records.push({
+time:parts[0],
+person:parts[1],
+sub:parts[2],
+money:parts[3],
+tax:parts[4]
+})
+}
+})
+
+renderAll()
+fillConfirmTable()
+
+document.getElementById("confirmModal").style.display="flex"
+
+}
+
+start()
+
+</script>
+
+</body>
+</html>
